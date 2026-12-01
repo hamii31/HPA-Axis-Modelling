@@ -15,7 +15,7 @@ The simulation runs in six stages for every time step:
 3. **Rate computation** - The rates of change of ACTH, the pulse generator, and CORT are all computed from the current state.
 4. **State update** - All three variables are advanced together using the forward Euler method (dt = 0.01 min).
 5. **Firing check** - If the pulse generator reaches its threshold, the firing time is recorded and the generator resets to zero.
-6. **Recording** - The state is saved every 0.1 min for analysis.
+6. **Recording** - The state is saved every 5 min for analysis.
 
 Note: All model parameters are hardcoded. The simulation is deterministic, so every run produces the same results.
 
