@@ -2,7 +2,7 @@ import java.util.List;
 
 public class Check {
     public static void main(String[] args) {
-        SimulationResult r = Main.simulation(new HypothalamicNuclei(), new AnteriorPituitary(0.1), new AdrenalGland(0.1));
+        SimulationResult r = Main.simulation(Parameters.churilovExponential(), new HypothalamicNuclei(), new AnteriorPituitary(), new AdrenalGland(), 0.1, 0.1, 0.01, 1440);
 
         List<Double> f = r.firingTimes;
 
