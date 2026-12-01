@@ -38,9 +38,9 @@ public class Main {
             }
 
             // Compute rates from current values
-            double dA = p.A_t(params, t, a, V, A, H, C);
-            double dV = p.V_t(params, t, a, V, H, C);
-            double dC = a.C_t(params, t, C, A_delayed);
+            double dA = p.A_t(params, V, A, H, C);
+            double dV = p.V_t(params, V, H, C);
+            double dC = a.C_t(params, C, A_delayed);
 
             // update values
             A = A + dA * dt;
