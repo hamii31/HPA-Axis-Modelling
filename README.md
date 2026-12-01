@@ -17,7 +17,16 @@ The simulation runs in six stages for every time step:
 5. **Firing check** - If the pulse generator reaches its threshold, the firing time is recorded and the generator resets to zero.
 6. **Recording** - The state is saved every 5 min for analysis.
 
-Note: All model parameters are hardcoded. The simulation is deterministic, so every run produces the same results.
+## Parameters
+All model parameters live in a single immutable `Parameters` record, separate from the
+equations. The named factory method gives the paper's parameter sets for the Exponential experiment:
+
+- `Parameters.churilovExponential()` - exponential F_v(V), k_s = 0.5, t_0 = 30 min
+  (reproduced, see Thoughts)
+
+Initial conditions (A, C), the time step `dt`, and the run length are arguments to
+`Main.simulation(...)`. The simulation is deterministic, so every run with the same
+inputs produces the same results.
 
 ## Sample Output
 ```
@@ -46,12 +55,23 @@ t: 1440.000 | H: 0.104 | V: 0.082 | A: 4.418 | C: 2.065
 ```
 
 ## Project Requirements
-Java Development Kit (JDK) 8 or later.
+Java Development Kit (JDK) 16 or later.
 
 ## How to Run The Project
+From the `hpa/` directory:
 ```
-javac Main.java
-java Main
+javac -d out model/*.java
+java -cp out Main
+```
+
+## Regression Check
+`test/Check.java` verifies the baseline behaviour of the exponential case
+(23 firings in 24 h, shortest inter-pulse interval 54.0 min, longest 74.4 min)
+and prints PASS or FAIL. Run it after every change to the model:
+```
+javac -d out model/*.java
+javac -d out -cp out test/Check.java
+java -cp out Check
 ```
 
 ## Thoughts
