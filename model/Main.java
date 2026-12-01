@@ -10,12 +10,10 @@ public class Main {
         int recordEvery = 500; // save every 5 minutes
 
         double A = A0;
-        double A_delayed;
         double V = 0;
         double C = C0;
 
-        double[] A_history = new double[numSteps + 1];
-        A_history[0] = A;
+        DelayBuffer delay = new DelayBuffer(delaySteps, A0);
 
         SimulationResult result = new SimulationResult(numSteps / recordEvery + 1);
 
@@ -31,11 +29,7 @@ public class Main {
             }
 
             // Compute delayed ACTH
-            if (n >= delaySteps) {
-                A_delayed = A_history[n - delaySteps];
-            } else {
-                A_delayed = A0;
-            }
+            double A_delayed = delay.exchange(A);
 
             // Compute rates from current values
             double dA = p.A_t(params, V, A, H, C);
@@ -52,8 +46,6 @@ public class Main {
                 result.firingTimes.add(t + dt);
                 V = 0;
             }
-
-            A_history[n + 1] = A;
         }
 
         double tEnd = numSteps * dt;
