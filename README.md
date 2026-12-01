@@ -11,7 +11,7 @@ The program simulates the hormonal interaction between the hypothalamus, the ant
 The simulation runs in six stages for every time step:
 
 1. **Hypothalamic input** - The CRH signal H(t) is computed as the product of an ultradian sawtooth and a circadian cosine.
-2. **Delayed ACTH lookup** - The ACTH value from 15 minutes earlier is retrieved from a stored history, to model the time needed for CORT synthesis.
+2. **Delayed ACTH lookup** - The ACTH value from 15 minutes earlier is read from a ring buffer holding the last τ/dt values, to model the time needed for CORT synthesis. The buffer is pre-filled with the initial ACTH level as the history before t = 0. Setting τ = 0 runs the model without delay.
 3. **Rate computation** - The rates of change of ACTH, the pulse generator, and CORT are all computed from the current state.
 4. **State update** - All three variables are advanced together using the forward Euler method (dt = 0.01 min).
 5. **Firing check** - If the pulse generator reaches its threshold, the firing time is recorded and the generator resets to zero.
@@ -27,6 +27,19 @@ equations. The named factory method gives the paper's parameter sets for the Exp
 Initial conditions (A, C), the time step `dt`, and the run length are arguments to
 `Main.simulation(...)`. The simulation is deterministic, so every run with the same
 inputs produces the same results.
+
+## Code Structure
+| File | Role |
+|---|---|
+| `Parameters.java` | Immutable record of all model parameters, with factory methods for the paper's parameter sets |
+| `HypothalamicNuclei.java` | CRH input H(t): ultradian H_r(t) × circadian H_c(t) |
+| `AnteriorPituitary.java` | ACTH rate A'(t), pulse generator V'(t), shape function F_v(V) |
+| `AdrenalGland.java` | CORT rate C'(t) |
+| `Feedback.java` | CORT feedback F_a(C) acting on ACTH and V |
+| `DelayBuffer.java` | Ring buffer supplying A(t - τ) |
+| `Main.java` | Simulation loop: forward Euler, firing detection and reset, recording |
+| `SimulationResult.java` | Recorded time series and firing times |
+| `test/Check.java` | Regression check against the baseline output |
 
 ## Sample Output
 ```
